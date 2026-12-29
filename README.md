@@ -1,44 +1,113 @@
-# 亂入中投影測試頁
+<p align="center">
+  <img src="assets/logo/logo-mark.svg" alt="亂入中 Breaking Doodles" width="84" />
+</p>
 
-在架設投影機的那台電腦全螢幕開啟，檢查投影有沒有切邊、變形、偏色、灰階糊掉、字太小或動態殘影。
+<h1 align="center">亂入中 Breaking Doodles｜投影測試頁</h1>
 
-網址：https://breaking-doodles.github.io/projector-test/
+<p align="center">
+  給現場架設投影機的工作人員，全螢幕看五張測試畫面。<br />
+  檢查投影有沒有<strong>切邊、變形、偏色或字太小</strong>。
+</p>
 
-## 怎麼用
+<p align="center">
+  <img alt="5 patterns" src="https://img.shields.io/badge/Patterns-5-40c2c2?style=flat-square" />
+  <img alt="Vanilla JS" src="https://img.shields.io/badge/Frontend-ES_Modules-40c2c2?style=flat-square&logo=javascript&logoColor=white" />
+  <img alt="No build" src="https://img.shields.io/badge/Build-not_needed-e35097?style=flat-square" />
+  <img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub_Pages-auto_deploy-2088FF?style=flat-square&logo=githubactions&logoColor=white" />
+</p>
 
-1. 在連接投影機的電腦打開網頁，按「開始測試」進入全螢幕（若瀏覽器擋下全螢幕，仍可直接在視窗內測試）。
-2. 依序檢查 5 張測試畫面：
-   - **1 邊界**：確認最外圈 1 px 實線與四角 L 形標記沒被切掉，2.5%／5% 安全框與中央正圓沒有變形；中央會顯示實際解析度與長寬比。
-   - **2 顏色**：檢查展覽六色（青、粉紅、霧白、炭灰、淺灰、墨青）與紅、綠、藍、黑、白有沒有偏色。
-   - **3 灰階**：檢查由黑到白 11 階，最暗兩階與最亮兩階分不出來時調整投影機亮度／對比。
-   - **4 文字**：走到觀眾位置看 2%–8% 畫面高度的示範字，看得清楚的最小一行就是可用最小字級。
-   - **5 動態**：觀察直線和圓等速左右移動時有沒有延遲、撕裂或殘影，右上顯示實測 FPS。系統開啟減少動態時會先暫停，按「播放」即可開始。
-3. 操作方式：
-   - `←`、`→` 或 `空白鍵`：上一張／下一張
-   - `1`–`5`：直接跳頁
-   - `F`：切換全螢幕
-   - `H` 或觸控長按：隱藏／顯示底部提示列（隱藏後畫面只剩測試圖）
-   - `Esc`：離開測試回到首頁
-   - 滑鼠或觸控：點畫面左半邊上一張、右半邊下一張（觸控也支援左右滑動）
-   - 測試中閒置 3 秒會自動隱藏游標，並嘗試啟用防休眠（Wake Lock）。
+<p align="center">
+  <a href="https://breaking-doodles.github.io/projector-test/"><strong>開啟投影測試頁</strong></a>　·　
+  <a href="#能做什麼">能做什麼</a>　·　
+  <a href="#快速開始">快速開始</a>　·　
+  <a href="#專案結構">專案結構</a>　·　
+  <a href="#維護">維護</a>
+</p>
 
-## 檔案與怎麼改
+![邊界測試](docs/images/bounds.jpg)
 
-純靜態網站，不需建置工具、無外部資源。
+| 顏色 | 文字 |
+|:---:|:---:|
+| <img src="docs/images/colors.jpg" alt="顏色測試" width="420" /> | <img src="docs/images/text.jpg" alt="文字測試" width="420" /> |
 
-- `index.html`：首頁與 5 張測試畫面結構，保留 `<head>` 的連結分享 meta 標籤。
-- `patterns.js`：純函式與測試資料（換頁、按鍵對應、解析度與長寬比、色票對比、11 階灰階、字級換算、等速位移與 FPS）。要改色票、示範字或測試提示優先改這裡。
-- `app.js`：畫面繪製（邊界 Canvas、色塊、灰階、文字、動態）、全螢幕、防休眠與操作事件。
-- `styles/tool.css`：首頁與全螢幕測試舞台樣式（品牌色定義在 `styles/tokens.css`，字體設定在 `styles/fonts.css`）。
-- `tests/patterns.test.mjs`、`tests/site.test.mjs`：純函式與靜態網站檢查測試。
-- `assets/` 的 SVG 來源為 `../doodle-brand/`，不要直接改檔；修改前先依 `AGENTS.md` 同步素材並檢查。
+---
 
-## 本機預覽與檢查
+## 能做什麼
 
-- 本機預覽：`npm start`，開啟 `http://127.0.0.1:4188/projector-test/`
-- 執行測試：`npm test`
-- 檢查品牌素材（有 `../doodle-brand/` 時）：`npm run brand:check`
+| | 功能 | 說明 |
+|---|---|---|
+| 🔲 | **邊界** | 看四邊有沒有被切掉、正圓有沒有變橢圓，並顯示實際解析度 |
+| 🎨 | **顏色** | 展覽六色加紅、綠、藍、黑、白，看有沒有偏色 |
+| 🌗 | **灰階** | 11 階由黑到白，最暗或最亮兩階分不出來就調亮度、對比 |
+| 🔤 | **文字** | 站到觀眾位置，看得清楚的最小一行就是可用的最小字 |
+| 🏃 | **動態** | 看移動時有沒有延遲、撕裂或殘影，並顯示每秒畫格數 |
 
-## 字體授權
+## 運作方式
 
-使用等距更紗黑體（Sarasa Mono TC）與源石黑體（GenSekiGothic TW），皆採 SIL Open Font License 1.1（OFL 1.1）授權，完整授權檔在 `fonts/`。
+```mermaid
+flowchart LR
+  A[在投影機的電腦開啟] --> B[開始測試，進入全螢幕]
+  B --> C[依序看五張畫面]
+  C -->|有問題| D[調整投影機]
+  D --> C
+  C -->|都正常| E[按 Esc 離開]
+```
+
+## 操作
+
+| 按鍵 | 作用 |
+|---|---|
+| `←` `→` 或空白鍵 | 上一張、下一張 |
+| `1`–`5` | 直接跳到那一張 |
+| `F` | 切換全螢幕 |
+| `H`，觸控長按 | 隱藏或顯示提示列 |
+| `Esc` | 離開測試 |
+
+點畫面左半邊或右半邊也能換頁，觸控可以左右滑。閒置 3 秒會隱藏游標，測試中會嘗試防止螢幕休眠。系統設定「減少動態」時，動態測試要按「播放」才會動。
+
+---
+
+## 快速開始
+
+線上版直接開 https://breaking-doodles.github.io/projector-test/ 。要在自己電腦上改，需要 **Node.js 20 以上**，不用安裝套件。
+
+```powershell
+npm start    # 本機預覽，開啟 http://127.0.0.1:4188/projector-test/
+npm test     # 執行檢查
+```
+
+---
+
+## 專案結構
+
+有 ★ 的是最常改的檔案。
+
+```text
+projector-test/
+├── patterns.js          # ★ 色票、示範字、提示文字與計算
+├── app.js               # 畫面繪製、全螢幕、按鍵與防休眠
+├── index.html           # 頁面，含連結分享用的 meta 標籤
+├── 404.html             # 找不到頁面
+├── styles/              # 樣式；色票在 tokens.css，字體在 fonts.css
+├── assets/              # 從 doodle-brand 複製的素材，不要直接改
+├── fonts/               # 字型與授權
+├── tests/               # 自動檢查
+├── tools/preview.mjs    # 本機預覽
+└── docs/SPEC.md         # 規格
+```
+
+
+---
+
+## 維護
+
+> [!WARNING]
+> 合併到 `main` 會直接更新線上。請先開分支，再發 Pull Request。
+
+- 上線前執行 `npm run brand:check`，確認素材和 `doodle-brand` 一致（兩個專案要放在同一層）。不一致時 GitHub 不會部署。
+- 每天 09:27 GitHub 會自動同步素材並上線。404 範本有變時要手動改。
+- 開發規則在 [`AGENTS.md`](AGENTS.md)。
+
+## 授權
+
+字型 Sarasa Mono TC 與 GenSekiGothic TW 採 SIL Open Font License 1.1，授權檔在 `fonts/`。
