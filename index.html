@@ -30,142 +30,62 @@
     <header class="kit-header">
       <img src="assets/logo/logo-mark.svg" alt="" width="44" height="42">
       <img src="assets/logo/wordmark-zh.svg" alt="亂入中" width="115" height="42">
+      <img src="assets/shapes/arrow-long.svg" alt="">
+      <h1 id="hero-title" class="kit-title">投影測試頁</h1>
       <a class="kit-back" href="/doodle-portal/">回入口網站</a>
     </header>
 
     <main class="landing">
-      <section class="hero" aria-labelledby="hero-title">
-        <!-- 主視覺舞台：用展覽色票組成的巨型測試訊號圖，呈現投影校正儀器感與塗鴉闖入的個性。 -->
-        <div class="kit-stage signal-stage" aria-hidden="true">
-          <svg class="signal-svg" viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="sig-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M40 0H0V40" stroke="#f6f8f7" stroke-opacity="0.32" stroke-width="1"/>
-              </pattern>
-            </defs>
-
-            <!-- 裁切塗鴉圓環與斜線，讓規整的儀表板訊號圖帶點入口網站的塗鴉闖入感。 -->
-            <circle cx="598" cy="46" r="92" stroke="#f6f8f7" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 14"/>
-            <circle cx="54" cy="336" r="76" stroke="#e35097" stroke-opacity="0.48" stroke-width="2" stroke-dasharray="6 6"/>
-
-            <!-- 校正方格與安全框 -->
-            <rect x="0" y="0" width="640" height="360" fill="url(#sig-grid)"/>
-            <rect x="10" y="10" width="620" height="340" stroke="#414141" stroke-width="1.5"/>
-            <rect x="26" y="22" width="588" height="316" stroke="#f6f8f7" stroke-width="1.5" stroke-dasharray="7 5"/>
-
-            <!-- 中段展覽色票彩條 -->
-            <g>
-              <rect x="76" y="128" width="69.7" height="52" fill="#f6f8f7"/>
-              <rect x="145.7" y="128" width="69.7" height="52" fill="#40c2c2"/>
-              <rect x="215.4" y="128" width="69.7" height="52" fill="#147f83"/>
-              <rect x="285.1" y="128" width="69.7" height="52" fill="#006f73"/>
-              <rect x="354.8" y="128" width="69.7" height="52" fill="#a7a9aa"/>
-              <rect x="424.5" y="128" width="69.7" height="52" fill="#e35097"/>
-              <rect x="494.2" y="128" width="69.8" height="52" fill="#414141"/>
-
-              <!-- 下緣對比灰階帶 -->
-              <rect x="76" y="180" width="122" height="18" fill="#414141"/>
-              <rect x="198" y="180" width="122" height="18" fill="#a7a9aa"/>
-              <rect x="320" y="180" width="122" height="18" fill="#f6f8f7"/>
-              <rect x="442" y="180" width="122" height="18" fill="#006f73"/>
-              <rect x="76" y="128" width="488" height="70" stroke="#414141" stroke-width="2"/>
-            </g>
-
-            <!-- 貫穿全圖的中心十字線與刻度 -->
-            <line x1="10" y1="180" x2="630" y2="180" stroke="#414141" stroke-width="1.5"/>
-            <line x1="320" y1="10" x2="320" y2="350" stroke="#414141" stroke-width="1.5"/>
-            <g stroke="#414141" stroke-width="1.5">
-              <line x1="120" y1="173" x2="120" y2="187"/>
-              <line x1="160" y1="175" x2="160" y2="185"/>
-              <line x1="200" y1="173" x2="200" y2="187"/>
-              <line x1="240" y1="175" x2="240" y2="185"/>
-              <line x1="400" y1="175" x2="400" y2="185"/>
-              <line x1="440" y1="173" x2="440" y2="187"/>
-              <line x1="480" y1="175" x2="480" y2="185"/>
-              <line x1="520" y1="173" x2="520" y2="187"/>
-              <line x1="313" y1="60" x2="327" y2="60"/>
-              <line x1="315" y1="100" x2="325" y2="100"/>
-              <line x1="315" y1="260" x2="325" y2="260"/>
-              <line x1="313" y1="300" x2="327" y2="300"/>
-            </g>
-
-            <!-- 中心同心圓 -->
-            <circle cx="320" cy="180" r="136" stroke="#f6f8f7" stroke-width="5"/>
-            <circle cx="320" cy="180" r="136" stroke="#414141" stroke-width="2.5"/>
-            <circle cx="320" cy="180" r="100" stroke="#414141" stroke-width="1.5" stroke-dasharray="8 6"/>
-            <circle cx="320" cy="180" r="56" stroke="#f6f8f7" stroke-width="3.5"/>
-            <circle cx="320" cy="180" r="56" stroke="#414141" stroke-width="2"/>
-            <circle cx="320" cy="180" r="14" fill="#f6f8f7" stroke="#414141" stroke-width="2"/>
-            <circle cx="320" cy="180" r="5" fill="#e35097"/>
-
-            <!-- 四角小定位標 -->
-            <g stroke="#414141" stroke-width="1.5">
-              <circle cx="62" cy="54" r="12" fill="#f6f8f7" fill-opacity="0.72"/>
-              <line x1="54" y1="54" x2="70" y2="54"/>
-              <line x1="62" y1="46" x2="62" y2="62"/>
-
-              <circle cx="578" cy="54" r="12" fill="#f6f8f7" fill-opacity="0.72"/>
-              <line x1="570" y1="54" x2="586" y2="54"/>
-              <line x1="578" y1="46" x2="578" y2="62"/>
-
-              <circle cx="62" cy="306" r="12" fill="#f6f8f7" fill-opacity="0.72"/>
-              <line x1="54" y1="306" x2="70" y2="306"/>
-              <line x1="62" y1="298" x2="62" y2="314"/>
-
-              <circle cx="578" cy="306" r="12" fill="#f6f8f7" fill-opacity="0.72"/>
-              <line x1="570" y1="306" x2="586" y2="306"/>
-              <line x1="578" y1="298" x2="578" y2="314"/>
-            </g>
-
-            <!-- 四角 L 形邊界標記（炭灰外框配粉紅重點） -->
-            <g stroke-linecap="square">
-              <path d="M18 50V18H50" stroke="#414141" stroke-width="4.5"/>
-              <path d="M18 34V18H34" stroke="#e35097" stroke-width="2.5"/>
-
-              <path d="M590 18H622V50" stroke="#414141" stroke-width="4.5"/>
-              <path d="M606 18H622V34" stroke="#e35097" stroke-width="2.5"/>
-
-              <path d="M18 310V342H50" stroke="#414141" stroke-width="4.5"/>
-              <path d="M18 326V342H34" stroke="#e35097" stroke-width="2.5"/>
-
-              <path d="M590 342H622V310" stroke="#414141" stroke-width="4.5"/>
-              <path d="M606 342H622V326" stroke="#e35097" stroke-width="2.5"/>
-            </g>
-
-            <!-- 底部訊號識別條 -->
-            <rect x="218" y="250" width="204" height="30" rx="6" fill="#414141"/>
-            <text x="320" y="270" text-anchor="middle" fill="#f6f8f7" font-family='"Sarasa Mono TC", "Microsoft JhengHei", monospace' font-size="14" font-weight="700" letter-spacing="1.4">SIGNAL · 01–05</text>
-
-            <rect x="274" y="76" width="92" height="24" rx="4" fill="#f6f8f7" stroke="#414141" stroke-width="1.5"/>
-            <text x="320" y="93" text-anchor="middle" fill="#414141" font-family='"Sarasa Mono TC", "Microsoft JhengHei", monospace' font-size="12" font-weight="700" letter-spacing="0.8">TEST CARD</text>
-          </svg>
-        </div>
-
-        <div class="hero-copy">
-          <div class="hero-kicker">
-            <span class="kicker-dot" aria-hidden="true"></span>
-            <span>現場架設檢查 · 5 張畫面</span>
-          </div>
-          <h1 id="hero-title" class="kit-title">投影測試頁</h1>
-          <p class="kit-lead hero-desc">全螢幕檢查投影有沒有切邊、變形、偏色、灰階糊掉或字太小。</p>
-          <div class="hero-actions">
-            <button id="start-btn" class="kit-button is-primary hero-start" type="button">
-              <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M8 3H4a1 1 0 0 0-1 1v4M16 3h4a1 1 0 0 1 1 1v4M8 21H4a1 1 0 0 1-1-1v-4M16 21h4a1 1 0 0 0 1-1v-4"/>
-                <polygon points="10 8.5 16 12 10 15.5 10 8.5"/>
-              </svg>
-              <span>開始測試</span>
-            </button>
-            <img class="hero-arrow" src="assets/shapes/arrow-long.svg" alt="" width="132" height="14" aria-hidden="true">
-          </div>
-          <p class="hero-note">按下會嘗試進入全螢幕；被瀏覽器拒絕時仍可在視窗內測試。</p>
+      <section class="hero kit-stage" aria-labelledby="hero-title">
+        <svg class="signal" viewBox="0 0 760 360" fill="none" aria-hidden="true">
+          <defs>
+            <pattern id="ticks" width="40" height="24" patternUnits="userSpaceOnUse">
+              <path d="M1 0v24M11 7v10M21 4v16M31 7v10" stroke="var(--pink)" stroke-width="1.5"/>
+            </pattern>
+          </defs>
+          <circle cx="164" cy="90" r="125" stroke="white" stroke-width="2"/>
+          <circle cx="164" cy="90" r="125" stroke="white" stroke-dasharray=".1 24.54" stroke-linecap="round" stroke-width="10"/>
+          <circle cx="557" cy="210" r="116" stroke="white" stroke-width="3" stroke-dasharray="14 10"/>
+          <circle cx="604" cy="76" r="57" stroke="var(--pink)" stroke-width="4" stroke-linecap="round" stroke-dasharray=".1 11"/>
+          <circle cx="225" cy="272" r="68" stroke="var(--deep-teal)" stroke-width="2"/>
+          <path d="M150 90h28m-14-14v28M592 76h24m-12-12v24M211 272h28m-14-14v28" stroke="var(--charcoal)" stroke-width="2"/>
+          <circle cx="380" cy="172" r="150" fill="white" stroke="var(--charcoal)" stroke-width="2"/>
+          <circle cx="380" cy="172" r="137" stroke="var(--teal)" stroke-width="2" stroke-dasharray="2 9"/>
+          <g stroke-width="86">
+            <path d="M80 172h100" stroke="var(--mist)"/>
+            <path d="M180 172h100" stroke="var(--teal-ink)"/>
+            <path d="M280 172h100" stroke="var(--teal)"/>
+            <path d="M380 172h100" stroke="var(--grey)"/>
+            <path d="M480 172h100" stroke="var(--pink)"/>
+            <path d="M580 172h100" stroke="var(--charcoal)"/>
+          </g>
+          <path d="M34 172h692M380 0v344" stroke="var(--charcoal)" stroke-width="2"/>
+          <circle cx="380" cy="172" r="104" fill="white" stroke="var(--charcoal)" stroke-width="2"/>
+          <image href="assets/logo/logo-mark.svg" x="316" y="108" width="128" height="128"/>
+          <g transform="translate(0 288) rotate(3)">
+            <path d="M0 12H735" stroke="var(--pink)" stroke-width="3"/>
+            <rect width="718" height="24" fill="url(#ticks)"/>
+            <path d="M716 0l34 12-34 12z" fill="var(--pink)"/>
+          </g>
+        </svg>
+        <div class="hero-copy kit-empty">
+          <h2>檢查投影效果</h2>
+          <p>從邊界開始，依序檢查五張測試畫面。</p>
           <p id="screen-readout" class="screen-readout" aria-live="off"></p>
+          <p class="hero-note">若無法進入全螢幕，仍可在視窗內測試。</p>
+          <button id="start-btn" class="kit-button is-primary" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H4a1 1 0 0 0-1 1v4M16 3h4a1 1 0 0 1 1 1v4M8 21H4a1 1 0 0 1-1-1v-4M16 21h4a1 1 0 0 0 1-1v-4"/>
+              <polygon points="10 8.5 16 12 10 15.5 10 8.5"/>
+            </svg>
+            <span>開始測試</span>
+          </button>
         </div>
       </section>
 
       <section class="patterns-section" aria-labelledby="patterns-title">
         <div class="section-bar">
-          <h2 id="patterns-title" class="section-heading">五張測試畫面</h2>
+          <h2 id="patterns-title" class="kit-section">五張測試畫面</h2>
           <p class="section-sub">點任一張縮圖直接開始，或按數字鍵 1–5</p>
         </div>
         <div id="pattern-cards" class="pattern-grid"></div>
