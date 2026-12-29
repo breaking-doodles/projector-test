@@ -24,11 +24,11 @@
   <a href="#維護">維護</a>
 </p>
 
-![邊界測試](docs/images/bounds.jpg)
+![投影測試頁首頁](docs/images/home.jpg)
 
-| 顏色 | 文字 |
-|:---:|:---:|
-| <img src="docs/images/colors.jpg" alt="顏色測試" width="420" /> | <img src="docs/images/text.jpg" alt="文字測試" width="420" /> |
+| 邊界 | 顏色 | 文字 |
+|:---:|:---:|:---:|
+| <img src="docs/images/bounds.jpg" alt="邊界測試" width="280" /> | <img src="docs/images/colors.jpg" alt="顏色測試" width="280" /> | <img src="docs/images/text.jpg" alt="文字測試" width="280" /> |
 
 ---
 
@@ -88,7 +88,7 @@ projector-test/
 ├── app.js               # 畫面繪製、全螢幕、按鍵與防休眠
 ├── index.html           # 頁面，含連結分享用的 meta 標籤
 ├── 404.html             # 找不到頁面
-├── styles/              # 樣式；色票在 tokens.css，字體在 fonts.css
+├── styles/              # 樣式；色票在 tokens.css，字體在 fonts.css，共用在 kit.css，版面在 tool.css
 ├── assets/              # 從 doodle-brand 複製的素材，不要直接改
 ├── fonts/               # 字型與授權
 ├── tests/               # 自動檢查

@@ -4,6 +4,7 @@ import {
   BRAND_COLORS,
   BASIC_COLORS,
   TEXT_SAMPLE,
+  TEXT_PERCENTS,
   stepPatternIndex,
   mapKeyToAction,
   directionFromTap,
@@ -27,7 +28,9 @@ const $ = (id) => document.getElementById(id);
 const els = {
   landingShell: $("landing-shell"),
   startBtn: $("start-btn"),
+  screenReadout: $("screen-readout"),
   patternCards: $("pattern-cards"),
+  boundsThumbCanvas: null,
   stage: $("stage"),
   views: {
     bounds: $("view-bounds"),
@@ -79,16 +82,264 @@ const motion = {
   userInteracted: false,
 };
 
+/** 用與實測畫面相同的計算資料繪製邊界縮圖，確保預覽與全螢幕一致。 */
+function renderBoundsThumb(canvas) {
+  if (!canvas) return;
+  const w = 640;
+  const h = 360;
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  const m = calcBoundsMetrics(w, h);
+
+  ctx.fillStyle = "#111111";
+  ctx.fillRect(0, 0, w, h);
+
+  // 方格線
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let x = m.cx; x <= w; x += m.gridStep) {
+    ctx.moveTo(Math.round(x) + 0.5, 0);
+    ctx.lineTo(Math.round(x) + 0.5, h);
+  }
+  for (let x = m.cx - m.gridStep; x >= 0; x -= m.gridStep) {
+    ctx.moveTo(Math.round(x) + 0.5, 0);
+    ctx.lineTo(Math.round(x) + 0.5, h);
+  }
+  for (let y = m.cy; y <= h; y += m.gridStep) {
+    ctx.moveTo(0, Math.round(y) + 0.5);
+    ctx.lineTo(w, Math.round(y) + 0.5);
+  }
+  for (let y = m.cy - m.gridStep; y >= 0; y -= m.gridStep) {
+    ctx.moveTo(0, Math.round(y) + 0.5);
+    ctx.lineTo(w, Math.round(y) + 0.5);
+  }
+  ctx.stroke();
+
+  // 中心十字
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, m.cy);
+  ctx.lineTo(w, m.cy);
+  ctx.moveTo(m.cx, 0);
+  ctx.lineTo(m.cx, h);
+  ctx.stroke();
+
+  // 2.5% 與 5% 虛線安全框
+  ctx.save();
+  ctx.setLineDash([12, 8]);
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "#40C2C2";
+  ctx.strokeRect(m.safe25.x, m.safe25.y, m.safe25.w, m.safe25.h);
+  ctx.strokeStyle = "#FF8CC2";
+  ctx.strokeRect(m.safe5.x, m.safe5.y, m.safe5.w, m.safe5.h);
+  ctx.restore();
+
+  // 外圈白線
+  ctx.strokeStyle = "#FFFFFF";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
+
+  // 四角 L 形標記
+  const thick = 6;
+  const inset = 4;
+  const len = m.cornerLength + 10;
+  ctx.fillStyle = "#E35097";
+  ctx.fillRect(inset, inset, len, thick);
+  ctx.fillRect(inset, inset, thick, len);
+  ctx.fillRect(w - inset - len, inset, len, thick);
+  ctx.fillRect(w - inset - thick, inset, thick, len);
+  ctx.fillRect(inset, h - inset - thick, len, thick);
+  ctx.fillRect(inset, h - inset - len, thick, len);
+  ctx.fillRect(w - inset - len, h - inset - thick, len, thick);
+  ctx.fillRect(w - inset - thick, h - inset - len, thick, len);
+
+  // 中央正圓
+  ctx.strokeStyle = "#40C2C2";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(m.cx, m.cy, m.circleRadius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 中央讀數小牌
+  const res = calcActualResolution(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
+  const ratio = formatAspectRatio(res.width, res.height);
+  const cardW = 196;
+  const cardH = 84;
+  ctx.fillStyle = "rgba(17, 17, 17, 0.92)";
+  ctx.beginPath();
+  // 展場電腦的瀏覽器可能較舊，沒有圓角矩形時改畫直角，首頁才不會整個壞掉。
+  if (ctx.roundRect) ctx.roundRect(m.cx - cardW / 2, m.cy - cardH / 2, cardW, cardH, 12);
+  else ctx.rect(m.cx - cardW / 2, m.cy - cardH / 2, cardW, cardH);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `700 24px ${HEADING_FONT}`;
+  ctx.fillText(`${res.width}×${res.height}`, m.cx, m.cy - 13);
+  ctx.fillStyle = "#40C2C2";
+  ctx.font = `700 18px ${BODY_FONT}`;
+  ctx.fillText(ratio, m.cx, m.cy + 18);
+}
+
+/** 依照各張測試圖的真實資料建立對應縮圖，避免使用抽象圖示。 */
+function createPatternThumb(patternId) {
+  const wrap = document.createElement("div");
+  wrap.className = `pattern-thumb thumb-${patternId}`;
+  wrap.setAttribute("aria-hidden", "true");
+
+  if (patternId === "bounds") {
+    const canvas = document.createElement("canvas");
+    canvas.className = "thumb-bounds-canvas";
+    els.boundsThumbCanvas = canvas;
+    renderBoundsThumb(canvas);
+    wrap.append(canvas);
+    return wrap;
+  }
+
+  if (patternId === "colors") {
+    const makeRow = (list, className) => {
+      const row = document.createElement("div");
+      row.className = `thumb-color-row ${className}`;
+      for (const item of list) {
+        const cell = document.createElement("span");
+        cell.className = "thumb-swatch";
+        cell.style.background = item.hex;
+        cell.style.color = item.textColor;
+        cell.textContent = item.name;
+        row.append(cell);
+      }
+      return row;
+    };
+    wrap.append(
+      makeRow(BRAND_COLORS, "is-brand"),
+      makeRow(BASIC_COLORS, "is-basic"),
+    );
+    return wrap;
+  }
+
+  if (patternId === "grayscale") {
+    for (const step of buildGrayscaleSteps()) {
+      const bar = document.createElement("span");
+      bar.className = "thumb-gray-bar";
+      bar.style.background = step.hex;
+      bar.style.color = step.textColor;
+      if (step.tag) {
+        const pip = document.createElement("span");
+        pip.className = "thumb-gray-pip";
+        bar.append(pip);
+      }
+      wrap.append(bar);
+    }
+    return wrap;
+  }
+
+  if (patternId === "text") {
+    const rows = document.createElement("div");
+    rows.className = "thumb-text-rows";
+    for (const percent of TEXT_PERCENTS) {
+      const row = document.createElement("div");
+      row.className = "thumb-text-row";
+
+      const pct = document.createElement("span");
+      pct.className = "thumb-text-pct";
+      pct.textContent = `${percent}%`;
+
+      const sample = document.createElement("span");
+      sample.className = "thumb-text-sample";
+      sample.style.setProperty("--pct", String(percent));
+      sample.textContent = TEXT_SAMPLE;
+
+      row.append(pct, sample);
+      rows.append(row);
+    }
+    wrap.append(rows);
+    return wrap;
+  }
+
+  if (patternId === "motion") {
+    const barPos = calcPingPongPosition(MOTION_CYCLE_MS / 8, 100, MOTION_CYCLE_MS);
+    const ballPos = 100 - barPos;
+
+    const bar = document.createElement("span");
+    bar.className = "thumb-motion-bar";
+    bar.style.left = `${barPos}%`;
+
+    const ball = document.createElement("span");
+    ball.className = "thumb-motion-ball";
+    ball.style.left = `${ballPos}%`;
+
+    const badge = document.createElement("span");
+    badge.className = "thumb-motion-fps";
+    badge.textContent = "60 FPS";
+
+    wrap.append(bar, ball, badge);
+    return wrap;
+  }
+
+  return wrap;
+}
+
+function updateScreenReadout() {
+  if (!els.screenReadout) return;
+  const res = calcActualResolution(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
+  const ratio = formatAspectRatio(res.width, res.height);
+  els.screenReadout.textContent = `目前視窗 ${res.width} × ${res.height}（${ratio}）`;
+}
+
 function buildLandingCards() {
   const fragment = document.createDocumentFragment();
   PATTERNS.forEach((pattern, index) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "pattern-card";
-    button.innerHTML =
-      `<span class="pattern-num">${index + 1}</span>` +
-      `<span class="pattern-name">${pattern.name}</span>` +
-      `<span class="pattern-hint">${pattern.hint}</span>`;
+
+    const thumb = createPatternThumb(pattern.id);
+
+    const body = document.createElement("div");
+    body.className = "pattern-body";
+
+    const head = document.createElement("div");
+    head.className = "pattern-head";
+
+    const num = document.createElement("span");
+    num.className = "pattern-num";
+    num.textContent = String(index + 1).padStart(2, "0");
+
+    const name = document.createElement("span");
+    name.className = "pattern-name";
+    name.textContent = pattern.name;
+
+    // 用 2px 線條行內箭頭提示可點擊直接進入該測試圖。
+    const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    arrow.setAttribute("class", "pattern-go");
+    arrow.setAttribute("viewBox", "0 0 20 20");
+    arrow.setAttribute("width", "18");
+    arrow.setAttribute("height", "18");
+    arrow.setAttribute("fill", "none");
+    arrow.setAttribute("stroke", "currentColor");
+    arrow.setAttribute("stroke-width", "2");
+    arrow.setAttribute("stroke-linecap", "round");
+    arrow.setAttribute("stroke-linejoin", "round");
+    arrow.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M4 10h12M11 5l5 5-5 5");
+    arrow.append(path);
+
+    head.append(num, name, arrow);
+
+    const hint = document.createElement("span");
+    hint.className = "pattern-hint";
+    hint.textContent = pattern.hint;
+
+    body.append(head, hint);
+    button.append(thumb, body);
     button.addEventListener("click", () => enterTest(index));
     fragment.append(button);
   });
@@ -368,7 +619,8 @@ async function renderBoundsPattern() {
 
   ctx.fillStyle = "rgba(17, 17, 17, 0.9)";
   ctx.beginPath();
-  ctx.roundRect(cardX, cardY, cardW, cardH, 14);
+  if (ctx.roundRect) ctx.roundRect(cardX, cardY, cardW, cardH, 14);
+  else ctx.rect(cardX, cardY, cardW, cardH);
   ctx.fill();
   ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
   ctx.lineWidth = 1.5;
@@ -565,7 +817,10 @@ function resetIdleCursor() {
   }, IDLE_CURSOR_MS);
 }
 
+let returnFocus = null;
+
 function enterTest(startIndex = 0) {
+  returnFocus = els.landingShell.contains(document.activeElement) ? document.activeElement : els.startBtn;
   state.active = true;
   state.hudHidden = false;
   motion.userInteracted = false;
@@ -595,7 +850,7 @@ function exitTest() {
   els.stage.hidden = true;
   els.landingShell.hidden = false;
   document.body.classList.remove("testing");
-  els.startBtn.focus({ preventScroll: true });
+  returnFocus.focus({ preventScroll: true });
 }
 
 function handleAction(action) {
@@ -635,7 +890,11 @@ function bindStageButton(button, handler) {
 }
 
 function handleResize() {
-  if (!state.active) return;
+  updateScreenReadout();
+  if (!state.active) {
+    renderBoundsThumb(els.boundsThumbCanvas);
+    return;
+  }
   const currentId = PATTERNS[state.index].id;
   if (currentId === "bounds") {
     renderBoundsPattern();
@@ -647,6 +906,7 @@ function handleResize() {
 }
 
 buildLandingCards();
+updateScreenReadout();
 buildColorSwatches();
 buildGrayscaleBars();
 
@@ -711,7 +971,11 @@ els.stage.addEventListener("touchend", (event) => {
 }, { passive: true });
 
 document.addEventListener("keydown", (event) => {
-  if (!state.active) return;
+  if (!state.active) {
+    // 首頁也能按 1–5 直接開始那一張。
+    if (/^[1-5]$/.test(event.key) && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) enterTest(Number(event.key) - 1);
+    return;
+  }
   resetIdleCursor();
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   // 鍵盤使用者聚焦在按鈕上按空白鍵時，保留按鈕原本的點擊行為。
