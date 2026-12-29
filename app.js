@@ -65,6 +65,8 @@ const state = {
   idleTimer: null,
   wakeLock: null,
   lastSwipeAt: 0,
+  pressTimer: null,
+  keepTesting: false,
   touchStart: null,
 };
 
@@ -301,12 +303,15 @@ async function renderBoundsPattern() {
   drawLabelBadge(ctx, m.safe25.label, safeLeftX, m.safe25.y, "left", "#40C2C2", labelFontSize);
   drawLabelBadge(ctx, m.safe5.label, safeRightX, m.safe5.y, "right", "#FF8CC2", labelFontSize);
 
-  // 最外圈 1 px 實線貼齊畫面邊，改用 fillRect 避免半像素模糊。
+  // 最外圈用實體像素畫 1 px，Windows 有縮放比例時才能準確看出切邊。
+  ctx.save();
+  ctx.resetTransform();
   ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(0, 0, cssW, 1);
-  ctx.fillRect(0, cssH - 1, cssW, 1);
-  ctx.fillRect(0, 0, 1, cssH);
-  ctx.fillRect(cssW - 1, 0, 1, cssH);
+  ctx.fillRect(0, 0, canvas.width, 1);
+  ctx.fillRect(0, canvas.height - 1, canvas.width, 1);
+  ctx.fillRect(0, 0, 1, canvas.height);
+  ctx.fillRect(canvas.width - 1, 0, 1, canvas.height);
+  ctx.restore();
 
   // 四角 L 形標記，略退 2 px 以免蓋住最外圈 1 px 白線。
   const shortSide = Math.min(cssW, cssH);
@@ -498,7 +503,9 @@ async function acquireWakeLock() {
   if (!state.active || !("wakeLock" in navigator)) return;
   if (state.wakeLock && !state.wakeLock.released) return;
   try {
-    state.wakeLock = await navigator.wakeLock.request("screen");
+    const lock = await navigator.wakeLock.request("screen");
+    if (!state.active) return void lock.release(); // 等待期間使用者可能已離開。
+    state.wakeLock = lock;
     state.wakeLock.addEventListener("release", () => {
       state.wakeLock = null;
     });
@@ -541,6 +548,7 @@ async function exitFullscreenSafe() {
 
 async function toggleFullscreen() {
   if (document.fullscreenElement) {
+    state.keepTesting = true;
     await exitFullscreenSafe();
   } else {
     await requestFullscreenSafe();
@@ -666,12 +674,31 @@ els.stage.addEventListener("click", (event) => {
 
 els.stage.addEventListener("touchstart", (event) => {
   resetIdleCursor();
+  clearTimeout(state.pressTimer);
+  state.touchStart = null;
   if (event.touches.length !== 1) return;
   const touch = event.touches[0];
   state.touchStart = { x: touch.clientX, y: touch.clientY };
+  if (event.target.closest(".hud, button")) return;
+  // 觸控裝置沒有 H 鍵，長按才能把提示列叫回來。
+  state.pressTimer = setTimeout(() => {
+    state.touchStart = null;
+    state.longPressed = true;
+    handleAction({ type: "toggleHud" });
+  }, 600);
 }, { passive: true });
 
+for (const type of ["touchmove", "touchcancel"]) {
+  els.stage.addEventListener(type, () => clearTimeout(state.pressTimer), { passive: true });
+}
+
 els.stage.addEventListener("touchend", (event) => {
+  clearTimeout(state.pressTimer);
+  if (state.longPressed) {
+    state.longPressed = false;
+    state.lastSwipeAt = Date.now(); // 放開手指時的點擊不換頁。
+    return;
+  }
   if (!state.active || !state.touchStart || event.changedTouches.length !== 1) return;
   const touch = event.changedTouches[0];
   const dx = touch.clientX - state.touchStart.x;
@@ -694,6 +721,7 @@ document.addEventListener("keydown", (event) => {
   const action = mapKeyToAction(event.key);
   if (!action) return;
   event.preventDefault();
+  if (event.repeat && ["fullscreen", "toggleHud"].includes(action.type)) return;
   handleAction(action);
 });
 
@@ -703,6 +731,9 @@ for (const type of ["pointermove", "mousedown"]) {
 
 document.addEventListener("fullscreenchange", () => {
   if (!state.active) return;
+  // 全螢幕時按 Esc 會被瀏覽器攔走，只收得到這個事件。按 F 退出時才留在測試畫面。
+  if (!document.fullscreenElement && !state.keepTesting) return exitTest();
+  state.keepTesting = false;
   updateHud();
   handleResize();
 });
