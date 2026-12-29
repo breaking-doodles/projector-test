@@ -55,11 +55,6 @@
     "sha256": "5314e1c025cfb35382899a03935518433f0abc7ae9a975ba61c0117cc0ea644d"
   },
   {
-    "local": "assets/logo/wordmark-en.svg",
-    "brand": "assets/logo/wordmark-en.svg",
-    "sha256": "90ff025b797e85b66194259d0af2712417156092f8312293666ceed52b2f54cc"
-  },
-  {
     "local": "assets/logo/lockup-en.svg",
     "brand": "assets/logo/lockup-en.svg",
     "sha256": "d566639021e14c96a511c25bc33531f0bd6df4b6eaca7a8a28bc169c49ed0cae"
@@ -83,7 +78,7 @@
   {
     "local": "styles/kit.css",
     "brand": "kit/kit.css",
-    "sha256": "050c5610321a99b136fbf345c4cd96e1c2fd627aa4c6eb025d01d6ba6aa50e37"
+    "sha256": "57849119e15d89bad5aed23cfd6b889855bb7f64ab1ce423aee340affb93400c"
   },
   {
     "local": "assets/shapes/marker-pin.svg",
@@ -91,23 +86,8 @@
     "sha256": "39b6bdb3cb9073605440661276d9de8ff4a157ec87ff43bd06f55da7e45b6ad9"
   },
   {
-    "local": "assets/shapes/arrow-left.svg",
-    "brand": "assets/shapes/arrow-left.svg",
-    "sha256": "20254d9cb71492de365e0e77f7e1dff754e767ad52cd955239ed93f097aab576"
-  },
-  {
     "local": "assets/shapes/rings-cluster.svg",
     "brand": "assets/shapes/rings-cluster.svg",
     "sha256": "55891166c1d4fda6348127b530a1865d26a47de13a04ad889e3e6d3397931d3b"
-  },
-  {
-    "local": "assets/raster/grain-circle.webp",
-    "brand": "assets/raster/grain-circle.webp",
-    "sha256": "65f8815205e41e00ffbe2ff82eacba3415f46b7a41a3903fbdf7a51bc2d4574f"
-  },
-  {
-    "local": "assets/raster/starburst-rough.webp",
-    "brand": "assets/raster/starburst-rough.webp",
-    "sha256": "332b8d50db7de8fb3087f4a0677eecfde48278b990e25a67127a994e3b278547"
   }
 ]
