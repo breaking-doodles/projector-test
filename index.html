@@ -25,16 +25,109 @@
   <link rel="stylesheet" href="styles/tool.css">
 </head>
 <body>
-  <div class="page-shell">
+  <div id="landing-shell" class="page-shell">
     <header class="tool-header">
-      <img src="assets/logo/logo-mark.svg" alt="" width="48" height="46">
-      <img src="assets/logo/wordmark-zh.svg" alt="亂入中" width="104" height="38">
+      <div class="brand-lockup">
+        <img class="logo-mark" src="assets/logo/logo-mark.svg" alt="" width="48" height="46">
+        <img class="wordmark" src="assets/logo/wordmark-zh.svg" alt="亂入中" width="104" height="38">
+      </div>
       <h1>投影測試頁</h1>
       <a class="back" href="/doodle-portal/">回入口網站</a>
     </header>
-    <main class="tool"></main>
+
+    <main class="landing">
+      <section class="hero-card" aria-labelledby="hero-title">
+        <h2 id="hero-title">全螢幕檢查投影畫面</h2>
+        <p class="hero-desc">在連接投影機的電腦打開，依序檢查切邊、比例、偏色、灰階、字級與動態流暢度。</p>
+        <div class="hero-actions">
+          <button id="start-btn" class="start-btn" type="button">開始測試</button>
+          <p class="hero-note">按下後會嘗試進入全螢幕；被瀏覽器拒絕時仍可在視窗內測試。</p>
+        </div>
+      </section>
+
+      <section class="section-card" aria-labelledby="patterns-title">
+        <h2 id="patterns-title">5 張測試畫面</h2>
+        <p class="section-desc">按「開始測試」從第 1 張開始，或直接點選要檢查的項目。</p>
+        <div id="pattern-cards" class="pattern-grid"></div>
+      </section>
+
+      <section class="section-card" aria-labelledby="shortcuts-title">
+        <h2 id="shortcuts-title">操作方式</h2>
+        <dl class="shortcut-list">
+          <div class="shortcut-item">
+            <dt><kbd>←</kbd> <kbd>→</kbd> / <kbd>空白鍵</kbd></dt>
+            <dd>切換上一張、下一張</dd>
+          </div>
+          <div class="shortcut-item">
+            <dt><kbd>1</kbd>–<kbd>5</kbd></dt>
+            <dd>直接跳到指定測試畫面</dd>
+          </div>
+          <div class="shortcut-item">
+            <dt><kbd>F</kbd></dt>
+            <dd>切換全螢幕</dd>
+          </div>
+          <div class="shortcut-item">
+            <dt><kbd>H</kbd></dt>
+            <dd>隱藏／顯示下方提示列</dd>
+          </div>
+          <div class="shortcut-item">
+            <dt><kbd>Esc</kbd></dt>
+            <dd>離開測試回到首頁</dd>
+          </div>
+          <div class="shortcut-item">
+            <dt>點畫面左／右</dt>
+            <dd>上一張／下一張（滑鼠與觸控皆可）</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
     <footer class="portal-footer">展覽「亂入中 Breaking Doodles」</footer>
   </div>
+
+  <section id="stage" class="stage" hidden tabindex="-1" aria-label="投影測試畫面">
+    <div id="view-bounds" class="stage-view view-bounds" hidden>
+      <canvas id="bounds-canvas" class="bounds-canvas" role="img" aria-label="邊界與比例測試圖"></canvas>
+    </div>
+
+    <div id="view-colors" class="stage-view view-colors" hidden aria-label="顏色測試圖">
+      <div id="colors-brand" class="color-group color-group-brand"></div>
+      <div id="colors-basic" class="color-group color-group-basic"></div>
+    </div>
+
+    <div id="view-grayscale" class="stage-view view-grayscale" hidden aria-label="11 階灰階測試圖"></div>
+
+    <div id="view-text" class="stage-view view-text" hidden aria-label="文字最小可視字級測試圖">
+      <div id="text-rows" class="text-rows"></div>
+    </div>
+
+    <div id="view-motion" class="stage-view view-motion" hidden aria-label="動態流暢度測試圖">
+      <div id="motion-bar" class="motion-bar" aria-hidden="true"></div>
+      <div id="motion-ball" class="motion-ball" aria-hidden="true"></div>
+      <div class="motion-panel">
+        <div class="motion-status">
+          <span id="fps-readout" class="fps-readout" aria-live="off">-- FPS</span>
+          <button id="motion-toggle" class="stage-btn motion-toggle" type="button">暫停</button>
+        </div>
+        <p id="motion-note" class="motion-note" hidden>已依系統減少動態設定暫停，按「播放」開始檢查。</p>
+      </div>
+    </div>
+
+    <div id="hud" class="hud" role="region" aria-label="測試提示與控制">
+      <div class="hud-info">
+        <p id="hud-title" class="hud-title"></p>
+        <p id="hud-hint" class="hud-hint"></p>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-prev" class="stage-btn" type="button" aria-label="上一張（左方向鍵）">上一張</button>
+        <button id="btn-next" class="stage-btn" type="button" aria-label="下一張（右方向鍵或空白鍵）">下一張</button>
+        <button id="btn-fullscreen" class="stage-btn" type="button" aria-label="切換全螢幕（F 鍵）">全螢幕</button>
+        <button id="btn-hide-hud" class="stage-btn" type="button" aria-label="隱藏提示列（H 鍵）">隱藏提示</button>
+        <button id="btn-exit" class="stage-btn stage-btn-exit" type="button" aria-label="離開測試（Esc 鍵）">離開</button>
+      </div>
+    </div>
+  </section>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>
