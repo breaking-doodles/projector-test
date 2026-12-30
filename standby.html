@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>亂入中投影測試頁｜大螢幕待機頁</title>
+  <meta name="description" content="全螢幕顯示待機訊息與開場倒數。">
+  <meta name="theme-color" content="#40c2c2">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:site_name" content="亂入中 Breaking Doodles">
+  <meta property="og:url" content="https://breaking-doodles.github.io/projector-test/standby.html">
+  <meta property="og:title" content="亂入中投影測試頁｜大螢幕待機頁">
+  <meta property="og:description" content="全螢幕顯示待機訊息與開場倒數。">
+  <meta property="og:image" content="https://breaking-doodles.github.io/projector-test/assets/share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="亂入中投影測試頁預覽圖">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/fonts.css">
+  <link rel="stylesheet" href="styles/kit.css">
+  <link rel="stylesheet" href="styles/standby.css">
+</head>
+<body>
+  <div id="setup">
+    <header class="kit-header">
+      <img src="assets/logo/logo-mark.svg" alt="">
+      <img src="assets/logo/wordmark-zh.svg" alt="亂入中">
+      <img src="assets/shapes/arrow-long.svg" alt="">
+      <h1 class="kit-title">大螢幕待機頁</h1>
+      <a class="kit-back" href="index.html">回投影測試頁</a>
+    </header>
+    <main>
+      <div class="row">
+        <h2 class="kit-section">選擇畫面</h2>
+        <div class="row">
+          <span id="offline" role="status">準備中</span>
+          <button id="start" class="kit-button is-primary">開始顯示</button>
+        </div>
+      </div>
+      <div id="choices"></div>
+      <section class="editor">
+        <div class="row">
+          <h2 id="editing" class="kit-section"></h2>
+          <button class="kit-button" id="reset">還原預設文字</button>
+        </div>
+        <label>標題（最多 16 字，留空用預設）
+          <input class="kit-input" id="title" autocomplete="off">
+        </label>
+        <label>說明（最多 40 字，留空不顯示）
+          <input class="kit-input" id="message" autocomplete="off">
+        </label>
+        <div id="countdown" hidden>
+          <div class="row">
+            <label>倒數到 <input class="kit-input" type="time" id="time"></label>
+            <output id="target"></output>
+          </div>
+          <div id="presets"><button class="kit-button" id="clear">不倒數</button></div>
+        </div>
+      </section>
+      <div class="row">
+        <span>顯示時按 1–3 選畫面　← → 或空白鍵換頁　F 全螢幕　H 控制列　Esc 回設定</span>
+      </div>
+    </main>
+  </div>
+  <section id="stage" hidden tabindex="-1" aria-label="待機畫面">
+    <div id="display"></div>
+    <nav id="hud" hidden aria-label="顯示控制">
+      <button data-action="prev">上一張</button>
+      <button data-action="next">下一張</button>
+      <button data-action="fullscreen" id="full">全螢幕</button>
+      <button data-action="toggleHud">隱藏</button>
+      <button data-action="exit">回設定</button>
+    </nav>
+  </section>
+  <template id="art">
+    <span class="poster">
+      <img class="brand" src="assets/logo/wordmark-zh.svg" alt="亂入中">
+      <span class="copy">
+        <strong></strong>
+        <span class="timer" role="timer" aria-live="off"></span>
+        <span class="message"></span>
+      </span>
+      <span class="crew" aria-hidden="true">
+        <img class="dog" src="assets/mascots/clipdrop-sticker.svg" alt="">
+        <img class="curve" src="assets/mascots/bezier-sticker.svg" alt="">
+        <svg class="scribble" viewBox="0 -24 204 155" fill="none" stroke-linecap="round">
+          <path d="M12 78Q65 -45 45 63T85 50T124 49T147 73Q151 35 184 38" stroke="var(--pink)" stroke-width="14"/>
+          <path d="M164 16l7 -10m9 16 14 -5m-7 40 9 3" stroke="var(--charcoal)" stroke-width="6"/>
+        </svg>
+        <svg class="wave" viewBox="0 0 100 90" fill="none" stroke="var(--pink)" stroke-width="7" stroke-linecap="round">
+          <path d="M15 40Q38 41 45 67M16 21Q51 22 64 64M20 4Q72 6 83 58"/>
+        </svg>
+      </span>
+    </span>
+  </template>
+  <script type="module" src="standby.js"></script>
+</body>
+</html>
