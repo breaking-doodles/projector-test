@@ -745,3 +745,8 @@ kbd {
     font-size: 14px;
   }
 }
+
+.standby-link {
+  align-self: center;
+  margin-bottom: 20px;
+}
