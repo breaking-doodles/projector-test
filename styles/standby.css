@@ -115,7 +115,9 @@ main {
   transform: rotate(-5deg);
 }
 .brand, .copy, .crew { position: absolute; z-index: 1; }
-.brand { top: 7%; height: 8cqh; left: 50%; transform: translateX(-50%); }
+/* 小人四周至少留高度的 1/4。 */
+.brand { top: 7%; height: 8cqh; left: 50%; transform: translateX(-50%); display: flex; gap: 2.4cqh; }
+.brand img { display: block; width: auto; height: 100%; }
 .copy {
   inset: 40% 5% auto;
   transform: translateY(-50%);
@@ -173,7 +175,7 @@ main {
 .closed .wave { display: block; width: 24%; top: 4%; right: 2%; }
 
 @container (aspect-ratio < 4/5) {
-  .brand, .closed .brand { top: 9%; left: 50%; transform: translateX(-50%); height: 10cqw; }
+  .brand, .closed .brand { top: 9%; left: 50%; transform: translateX(-50%); height: 10cqw; gap: 3cqw; }
   .copy, .closed .copy { inset: 38% 6% auto; text-align: center; }
   .copy strong, .closed strong { font-size: min(17cqw, 9.8cqh); }
   .closed.medium strong { font-size: min(17cqw, 9.8cqh); }
