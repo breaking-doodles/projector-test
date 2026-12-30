@@ -325,20 +325,6 @@ kbd {
   font: 700 14px/1.2 var(--heading);
 }
 
-.kit-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 16px;
-}
-
-.footer-tag {
-  font: 700 14px/1 var(--heading);
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-
 /* 測試舞台（以下維持原測試畫面與提示列外觀與行為不變） */
 .stage {
   position: fixed;
