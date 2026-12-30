@@ -100,6 +100,7 @@ npm test     # 執行檢查
 projector-test/
 ├── patterns.js          # ★ 色票、示範字、提示文字與計算
 ├── app.js               # 畫面繪製、全螢幕、按鍵與防休眠
+├── year.js              # 頁尾年份自動顯示今年，從 doodle-brand 複製
 ├── standby.html         # 大螢幕待機頁；畫面在 standby.js、styles/standby.css
 ├── standby-core.js      # ★ 待機頁的預設文字與倒數計算
 ├── sw.js                # 離線快取；新增檔案或素材時，要加進預存清單
