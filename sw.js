@@ -1,7 +1,7 @@
 /** 投影測試頁與大螢幕待機頁的離線快取；只管理 projector-test-* 快取。 */
 
 const CACHE_PREFIX = "projector-test-";
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const NETWORK_TIMEOUT_MS = 3000;
 
 // standby.js 會查詢這份清單是否都已存好。新增離線必備檔案時也要加在這裡。
@@ -25,6 +25,7 @@ const PRECACHE_URLS = [
   "assets/logo/wordmark-zh.svg",
   "assets/mascots/bezier-sticker.svg",
   "assets/mascots/clipdrop-sticker.svg",
+  "assets/mascots/snack-bag.svg",
   "assets/shapes/arrow-diagonal.svg",
   "assets/shapes/arrow-long.svg",
   "assets/shapes/bubble.svg",
