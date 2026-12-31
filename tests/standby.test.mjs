@@ -31,6 +31,15 @@ function readPrecacheList() {
   return vm.runInNewContext(match[1]);
 }
 
+/** 從 sw.js 取出目前快取名稱。 */
+function readCacheName() {
+  const source = readText("sw.js");
+  const prefix = /const\s+CACHE_PREFIX\s*=\s*"([^"]+)";/.exec(source);
+  const suffix = /const\s+CACHE_NAME\s*=\s*`\$\{CACHE_PREFIX\}([^`]+)`;/.exec(source);
+  assert.ok(prefix && suffix, "sw.js 應該定義 CACHE_PREFIX 與 CACHE_NAME");
+  return `${prefix[1]}${suffix[1]}`;
+}
+
 /** 遞迴列出某資料夾下所有符合副檔名的相對路徑（POSIX 格式）。 */
 function listFiles(dirRel, ext) {
   const out = [];
@@ -388,6 +397,7 @@ test("standby.html 引用的本地檔案與 styles/standby.css 的 url() 圖片�
 
 test("sw.js 行為：只刪同開頭舊快取、offline-status 補抓、導覽 ignoreSearch 與安裝失敗檢查", async () => {
   const scope = "https://breaking-doodles.github.io/projector-test/";
+  const cacheName = readCacheName();
   const fetchedOptions = [];
 
   // 1. 安裝時若任一檔案回 404，整個安裝應該失敗且不寫入錯誤回應
@@ -406,7 +416,7 @@ test("sw.js 行為：只刪同開頭舊快取、offline-status 補抓、導覽 i
     listeners.get("install")({ waitUntil: (p) => (waitPromise = p) });
     await assert.rejects(waitPromise);
     assert.equal(fetchedOptions[0]?.cache, "reload");
-    assert.equal(store.get("projector-test-v1")?.has(`${scope}standby.html`), false);
+    assert.equal(store.get(cacheName)?.has(`${scope}standby.html`), false);
   }
 
   // 2. activate 只刪 projector-test-* 舊快取，保留其他工具快取
@@ -415,7 +425,7 @@ test("sw.js 行為：只刪同開頭舊快取、offline-status 補抓、導覽 i
       scope,
       initialCaches: {
         "projector-test-v0": { [`${scope}index.html`]: new Response("old") },
-        "projector-test-v1": { [`${scope}index.html`]: new Response("new") },
+        [cacheName]: { [`${scope}index.html`]: new Response("new") },
         "doodle-portal-v1": { "https://breaking-doodles.github.io/doodle-portal/": new Response("other") },
       },
       fetchImpl: async () => new Response("ok", { status: 200 }),
@@ -424,7 +434,7 @@ test("sw.js 行為：只刪同開頭舊快取、offline-status 補抓、導覽 i
     listeners.get("activate")({ waitUntil: (p) => (waitPromise = p) });
     await waitPromise;
     assert.equal(store.has("projector-test-v0"), false);
-    assert.equal(store.has("projector-test-v1"), true);
+    assert.equal(store.has(cacheName), true);
     assert.equal(store.has("doodle-portal-v1"), true);
   }
 
@@ -485,7 +495,7 @@ test("sw.js 行為：只刪同開頭舊快取、offline-status 補抓、導覽 i
     const { listeners, store } = createSwHarness({
       scope,
       initialCaches: {
-        "projector-test-v1": {
+        [cacheName]: {
           [`${scope}standby.html`]: new Response("cached-v1", { status: 200 }),
           [`${scope}fonts/sarasa-mono-tc-bold.woff2`]: new Response("main-font", { status: 200 }),
         },
@@ -526,7 +536,7 @@ test("sw.js 行為：只刪同開頭舊快取、offline-status 補抓、導覽 i
 
     resolveSlowFetch(new Response("fresh-v2", { status: 200 }));
     await Promise.all(waitTasks);
-    const updated = store.get("projector-test-v1").get(`${scope}standby.html`);
+    const updated = store.get(cacheName).get(`${scope}standby.html`);
     assert.equal(await updated.text(), "fresh-v2");
 
     // 主要字型直接命中快取（不觸發 fetch）
@@ -547,7 +557,7 @@ test("sw.js 行為：只刪同開頭舊快取、offline-status 補抓、導覽 i
       waitUntil: () => {},
     });
     assert.equal(await (await rareResPromise).text(), "rare-font");
-    assert.equal(store.get("projector-test-v1").has(rareUrl), true);
+    assert.equal(store.get(cacheName).has(rareUrl), true);
   }
 });
 

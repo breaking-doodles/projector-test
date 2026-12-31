@@ -82,13 +82,14 @@ export function stepPatternIndex(current, delta, total = PATTERNS.length) {
   return (((current + delta) % total) + total) % total;
 }
 
-// 數字鍵從 1 開始，畫面索引從 0 開始。回傳 null 時由瀏覽器照常處理。
+// 數字鍵從 1 開始，畫面索引從 0 開始；0 是隱藏的乖乖畫面。回傳 null 時由瀏覽器照常處理。
 export function mapKeyToAction(key, total = PATTERNS.length) {
   if (key === "ArrowRight" || key === " " || key === "PageDown") return { type: "next" };
   if (key === "ArrowLeft" || key === "PageUp") return { type: "prev" };
   if (key === "f" || key === "F") return { type: "fullscreen" };
   if (key === "h" || key === "H") return { type: "toggleHud" };
   if (key === "Escape") return { type: "exit" };
+  if (key === "0") return { type: "snack" };
   if (/^[1-9]$/.test(key)) {
     const index = Number(key) - 1;
     if (index < total) return { type: "goto", index };

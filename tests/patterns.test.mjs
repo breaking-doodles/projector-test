@@ -38,13 +38,14 @@ test("換頁索引會循環切換", () => {
   assert.equal(stepPatternIndex(0, 7, 5), 2);
 });
 
-test("按鍵對應涵蓋換頁、1–5 跳頁、F、H、Esc", () => {
+test("按鍵對應涵蓋換頁、1–5 跳頁、0 隱藏畫面、F、H、Esc", () => {
   assert.deepEqual(mapKeyToAction("ArrowRight"), { type: "next" });
   assert.deepEqual(mapKeyToAction(" "), { type: "next" });
   assert.deepEqual(mapKeyToAction("ArrowLeft"), { type: "prev" });
   assert.deepEqual(mapKeyToAction("1"), { type: "goto", index: 0 });
   assert.deepEqual(mapKeyToAction("5"), { type: "goto", index: 4 });
   assert.equal(mapKeyToAction("6"), null);
+  assert.deepEqual(mapKeyToAction("0"), { type: "snack" });
   assert.deepEqual(mapKeyToAction("f"), { type: "fullscreen" });
   assert.deepEqual(mapKeyToAction("F"), { type: "fullscreen" });
   assert.deepEqual(mapKeyToAction("h"), { type: "toggleHud" });

@@ -23,6 +23,10 @@ const BODY_FONT = '"GenSekiGothic TW", "Microsoft JhengHei", sans-serif';
 const IDLE_CURSOR_MS = 3000;
 const MOTION_CYCLE_MS = 4000;
 const FPS_WINDOW_MS = 1000;
+const SNACK_HUD = {
+  title: "隱藏畫面 乖乖",
+  hint: "保佑投影機順利，記得擺綠色的，不可以偷吃。",
+};
 
 const $ = (id) => document.getElementById(id);
 
@@ -39,6 +43,7 @@ const els = {
     grayscale: $("view-grayscale"),
     text: $("view-text"),
     motion: $("view-motion"),
+    snack: $("view-snack"),
   },
   boundsCanvas: $("bounds-canvas"),
   colorsBrand: $("colors-brand"),
@@ -64,6 +69,7 @@ const reducedMotionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)
 const state = {
   active: false,
   index: 0,
+  snack: false,
   hudHidden: false,
   boundsDrawId: 0,
   idleTimer: null,
@@ -719,8 +725,20 @@ function stopMotion() {
   updateMotionControls();
 }
 
+function currentViewId() {
+  return state.snack ? "snack" : PATTERNS[state.index].id;
+}
+
+// 在隱藏畫面按下一張到第 1 張、按上一張到第 5 張，不改動五張循環。
+function stepFromCurrent(delta) {
+  if (state.snack) {
+    return delta > 0 ? 0 : PATTERNS.length - 1;
+  }
+  return stepPatternIndex(state.index, delta);
+}
+
 function syncMotionForActiveView() {
-  const isMotion = state.active && PATTERNS[state.index].id === "motion";
+  const isMotion = state.active && currentViewId() === "motion";
   if (!isMotion) {
     stopMotion();
     return;
@@ -734,9 +752,14 @@ function syncMotionForActiveView() {
 }
 
 function updateHud() {
-  const pattern = PATTERNS[state.index];
-  els.hudTitle.textContent = `${state.index + 1} / ${PATTERNS.length} ${pattern.name}`;
-  els.hudHint.textContent = pattern.hint;
+  if (state.snack) {
+    els.hudTitle.textContent = SNACK_HUD.title;
+    els.hudHint.textContent = SNACK_HUD.hint;
+  } else {
+    const pattern = PATTERNS[state.index];
+    els.hudTitle.textContent = `${state.index + 1} / ${PATTERNS.length} ${pattern.name}`;
+    els.hudHint.textContent = pattern.hint;
+  }
   els.hud.hidden = state.hudHidden;
   els.stage.classList.toggle("hud-hidden", state.hudHidden);
   els.btnFullscreen.textContent = fullscreenElement() ? "退出全螢幕" : "全螢幕";
@@ -745,8 +768,9 @@ function updateHud() {
 
 // 先顯示選到的畫面，再量動態元件的寬度。隱藏時量到的寬度會是零。
 function showPattern(index) {
+  state.snack = false;
   state.index = stepPatternIndex(index, 0);
-  const currentId = PATTERNS[state.index].id;
+  const currentId = currentViewId();
   for (const [id, node] of Object.entries(els.views)) {
     node.hidden = id !== currentId;
   }
@@ -754,6 +778,17 @@ function showPattern(index) {
     renderBoundsPattern();
   } else if (currentId === "text") {
     renderTextPattern();
+  }
+  syncMotionForActiveView();
+  updateHud();
+}
+
+// 顯示隱藏的乖乖畫面，停掉動態測試並讓待完成的邊界圖重畫失效。
+function showSnack() {
+  state.snack = true;
+  state.boundsDrawId += 1;
+  for (const [id, node] of Object.entries(els.views)) {
+    node.hidden = id !== "snack";
   }
   syncMotionForActiveView();
   updateHud();
@@ -833,7 +868,7 @@ function resetIdleCursor() {
 // 記住從首頁哪裡進入測試，離開時把鍵盤焦點送回去。
 let returnFocus = null;
 
-function enterTest(startIndex = 0) {
+function enterTest(startIndex = 0, { snack = false } = {}) {
   returnFocus = els.landingShell.contains(document.activeElement) ? document.activeElement : els.startBtn;
   state.active = true;
   state.hudHidden = false;
@@ -845,7 +880,8 @@ function enterTest(startIndex = 0) {
   els.landingShell.hidden = true;
   els.stage.hidden = false;
 
-  showPattern(startIndex);
+  if (snack) showSnack();
+  else showPattern(startIndex);
   els.stage.focus({ preventScroll: true });
   resetIdleCursor();
   requestFullscreenSafe();
@@ -855,6 +891,7 @@ function enterTest(startIndex = 0) {
 function exitTest() {
   if (!state.active) return;
   state.active = false;
+  state.snack = false;
   clearTimeout(state.idleTimer);
   els.stage.classList.remove("cursor-hidden");
   stopMotion();
@@ -871,13 +908,16 @@ function handleAction(action) {
   if (!action) return;
   switch (action.type) {
     case "next":
-      showPattern(stepPatternIndex(state.index, 1));
+      showPattern(stepFromCurrent(1));
       break;
     case "prev":
-      showPattern(stepPatternIndex(state.index, -1));
+      showPattern(stepFromCurrent(-1));
       break;
     case "goto":
       showPattern(action.index);
+      break;
+    case "snack":
+      showSnack();
       break;
     case "fullscreen":
       toggleFullscreen();
@@ -909,7 +949,7 @@ function handleResize() {
     renderBoundsThumb(els.boundsThumbCanvas);
     return;
   }
-  const currentId = PATTERNS[state.index].id;
+  const currentId = currentViewId();
   if (currentId === "bounds") {
     renderBoundsPattern();
   } else if (currentId === "text") {
@@ -944,7 +984,7 @@ els.stage.addEventListener("click", (event) => {
     return;
   }
   const delta = directionFromTap(event.clientX, window.innerWidth);
-  showPattern(stepPatternIndex(state.index, delta));
+  showPattern(stepFromCurrent(delta));
 });
 
 els.stage.addEventListener("touchstart", (event) => {
@@ -981,14 +1021,17 @@ els.stage.addEventListener("touchend", (event) => {
   state.touchStart = null;
   if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
     state.lastSwipeAt = Date.now();
-    showPattern(stepPatternIndex(state.index, dx < 0 ? 1 : -1));
+    showPattern(stepFromCurrent(dx < 0 ? 1 : -1));
   }
 }, { passive: true });
 
 document.addEventListener("keydown", (event) => {
   if (!state.active) {
-    // 首頁也能按 1–5 直接開始那一張。
-    if (/^[1-5]$/.test(event.key) && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) enterTest(Number(event.key) - 1);
+    // 首頁也能按 1–5 直接開始那一張，按 0 顯示隱藏的乖乖畫面。
+    if (!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (/^[1-5]$/.test(event.key)) enterTest(Number(event.key) - 1);
+      else if (event.key === "0") enterTest(0, { snack: true });
+    }
     return;
   }
   resetIdleCursor();
@@ -1000,7 +1043,7 @@ document.addEventListener("keydown", (event) => {
   const action = mapKeyToAction(event.key);
   if (!action) return;
   event.preventDefault();
-  if (event.repeat && ["fullscreen", "toggleHud"].includes(action.type)) return;
+  if (event.repeat && ["fullscreen", "toggleHud", "snack"].includes(action.type)) return;
   handleAction(action);
 });
 
