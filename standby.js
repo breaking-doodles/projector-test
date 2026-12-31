@@ -1,3 +1,4 @@
+// 操作 standby.html 的設定和公播畫面。文字與倒數交給 standby-core.js，離線狀態向 sw.js 查詢。
 import {
   STORAGE_KEY, SCREENS, MAX_TITLE, MAX_MESSAGE, defaultSettings, parseSettings,
   displayText, nextOccurrence, minutesFromNow, describeTarget, countdownState,
@@ -24,6 +25,7 @@ function save() {
   }
 }
 
+// 換掉容器裡的舊畫面，回傳新海報，讓設定區能保留縮圖並直接更新文字。
 function render(host, id) {
   const poster = byId("art").content.firstElementChild.cloneNode(true);
   poster.classList.add(id);
@@ -34,6 +36,7 @@ function render(host, id) {
 
 function updateText(poster, id) {
   const { title, message } = displayText(settings, id);
+  // 用純文字顯示現場輸入的內容，避免瀏覽器把它當成網頁標籤。
   poster.querySelector("strong").textContent = title;
   poster.querySelector(".message").textContent = message;
   poster.classList.toggle("medium", [...title].length > 4);
@@ -53,6 +56,7 @@ for (const [index, { id, name }] of SCREENS.entries()) {
   previews.set(id, render(frame, id));
 }
 
+// 選取畫面也會更新編輯欄位並儲存設定。要切到觀眾看到的舞台請用 show。
 function select(id) {
   settings.screen = id;
   for (const [key, poster] of previews) {
@@ -70,6 +74,7 @@ function select(id) {
 for (const [key, limit] of [["title", MAX_TITLE], ["message", MAX_MESSAGE]]) {
   const field = byId(key);
   function edit(event) {
+    // 中文輸入法還在組字時先別截字，等選字完成再處理。
     if (event.isComposing) return;
     const value = [...field.value].slice(0, limit).join("");
     if (field.value !== value) field.value = value;
@@ -88,6 +93,7 @@ byId("reset").onclick = () => {
   select(id);
 };
 
+// 縮圖和舞台共用同一個現在時刻。每次都重算剩餘時間，電腦休眠後也能跟上。
 function tick() {
   const now = Date.now();
   const target = settings.countdownTo;
@@ -119,6 +125,7 @@ for (const minutes of [5, 10, 15, 30]) {
 }
 
 let lock;
+// 切回分頁和切換畫面都可能要求防休眠。等待回覆時避免重複申請。
 let requesting = false;
 async function acquireLock() {
   if (stage.hidden || document.hidden || requesting || !navigator.wakeLock || (lock && !lock.released)) return;
@@ -149,6 +156,7 @@ function show(id) {
   stage.hidden = false;
   render(byId("display"), id);
   tick();
+  // 重新整理時可從網址恢復畫面。取代目前紀錄，避免每次換圖都多一筆瀏覽紀錄。
   history.replaceState(null, "", "#" + id);
   stage.focus();
   acquireLock();
@@ -190,6 +198,7 @@ byId("start").onclick = () => {
   fullscreen();
 };
 
+// 控制列和快捷鍵共用這些動作。第一張往前時，陣列的 at(-1) 會取出最後一張。
 function act({ type, index }) {
   const current = SCREENS.findIndex(item => item.id === settings.screen);
   switch (type) {
@@ -235,6 +244,7 @@ function followHash() {
 }
 window.onhashchange = followHash;
 
+// 服務啟用後還要等 sw.js 確認檔案齊全，才能顯示可離線使用。
 async function checkOffline() {
   const status = byId("offline");
   if (!navigator.serviceWorker || !window.MessageChannel) {

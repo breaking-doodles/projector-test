@@ -1,4 +1,5 @@
 /** 投影測試頁的畫面操作、全螢幕、防休眠與動態量測。 */
+// 從 patterns.js 讀取測試資料，控制 index.html 的首頁和測試舞台。
 import {
   PATTERNS,
   BRAND_COLORS,
@@ -275,6 +276,7 @@ function createPatternThumb(patternId) {
     ball.className = "thumb-motion-ball";
     ball.style.left = `${ballPos}%`;
 
+    // 縮圖的 60 FPS 只是示意，進入動態測試後才會量測。
     const badge = document.createElement("span");
     badge.className = "thumb-motion-fps";
     badge.textContent = "60 FPS";
@@ -492,12 +494,14 @@ async function renderBoundsPattern() {
     `${resLine}${m.safe25.label}${m.safe5.label}`,
     `${ratioLine}${cssLine}${circleHint}`,
   );
+  // 等字型時視窗可能又變了。只讓最後一次要求的重畫繼續。
   if (drawId !== state.boundsDrawId || !state.active) return;
 
   const canvas = els.boundsCanvas;
   canvas.width = Math.max(1, res.width);
   canvas.height = Math.max(1, res.height);
   const ctx = canvas.getContext("2d");
+  // 畫布用實體像素配置，縮放座標後就能用 CSS 像素畫格線和文字。
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   // 深底讓投影切邊與外框線更容易辨識。
@@ -651,6 +655,7 @@ async function renderBoundsPattern() {
   canvas.setAttribute("aria-label", `邊界測試圖：${resLine}，${ratioLine}`);
 }
 
+// 直線和球從兩端出發。各自扣掉本身寬度，移到邊緣時才會完整留在畫面內。
 function positionMotionElements() {
   const stageW = els.views.motion.clientWidth || window.innerWidth;
   const barW = els.motionBar.offsetWidth || 6;
@@ -674,6 +679,7 @@ function updateMotionControls() {
   }
 }
 
+// 用兩次更新的時間差算位移，畫格率不同時也能維持相同的移動速度。
 function motionTick(now) {
   if (!motion.running) return;
   if (motion.lastFrameAt > 0) {
@@ -693,6 +699,7 @@ function motionTick(now) {
   motion.rafId = requestAnimationFrame(motionTick);
 }
 
+// 續播時保留位置，重新記錄時間，避免把暫停的時間算進位移和畫格率。
 function startMotion() {
   if (motion.running) return;
   motion.running = true;
@@ -736,6 +743,7 @@ function updateHud() {
   updateMotionControls();
 }
 
+// 先顯示選到的畫面，再量動態元件的寬度。隱藏時量到的寬度會是零。
 function showPattern(index) {
   state.index = stepPatternIndex(index, 0);
   const currentId = PATTERNS[state.index].id;
@@ -822,6 +830,7 @@ function resetIdleCursor() {
   }, IDLE_CURSOR_MS);
 }
 
+// 記住從首頁哪裡進入測試，離開時把鍵盤焦點送回去。
 let returnFocus = null;
 
 function enterTest(startIndex = 0) {
@@ -929,6 +938,7 @@ bindStageButton(els.motionToggle, () => {
 
 els.stage.addEventListener("click", (event) => {
   if (!state.active) return;
+  // 滑動或長按後，瀏覽器可能再送一次點擊。短時間內忽略它，避免多換一頁。
   if (Date.now() - state.lastSwipeAt < 400) return;
   if (event.target instanceof Element && event.target.closest(".hud, .motion-panel, button, a")) {
     return;

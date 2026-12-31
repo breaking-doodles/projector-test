@@ -4,6 +4,7 @@ const CACHE_PREFIX = "projector-test-";
 const CACHE_NAME = `${CACHE_PREFIX}v1`;
 const NETWORK_TIMEOUT_MS = 3000;
 
+// standby.js 會查詢這份清單是否都已存好。新增離線必備檔案時也要加在這裡。
 const PRECACHE_URLS = [
   "./",
   "index.html",
@@ -41,6 +42,7 @@ const PRECACHE_URLS = [
   "fonts/sarasa-mono-tc-bold.woff2",
 ];
 
+// 206 只包含檔案的一部分，不能拿來當整份檔案的離線備份。
 function isCacheable(response) {
   return Boolean(
     response &&
@@ -64,6 +66,7 @@ async function cacheAsset(cache, path) {
   await cache.put(url, response);
 }
 
+// 開啟頁面時把查詢參數去掉，讓不同入口共用同一份快取。其他資源保留完整請求。
 function cacheKeyFor(request) {
   if (request.mode === "navigate") {
     const url = new URL(request.url);
@@ -126,6 +129,7 @@ async function networkFirst(request, event) {
     ]);
     clearTimeout(timerId);
 
+    // 逾時只代表可以先用快取。沒有備份時繼續等原本的請求。
     if (race === "timeout") {
       const cached = await matchCache(request);
       return cached || networkPromise;
@@ -182,6 +186,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      // 同一個網域下還有其他展覽工具，只清掉本工具的舊版本。
       const keys = await caches.keys();
       await Promise.all(
         keys

@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// 以這支程式的位置找到專案根目錄，沿用線上的子目錄路徑來預覽 index.html 和 standby.html。
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const base = "/projector-test/";
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2" };
@@ -13,6 +14,7 @@ createServer(async (req, res) => {
     const path = decodeURIComponent(new URL(req.url, "http://local").pathname);
     if (!path.startsWith(base)) throw new Error("not found");
     const file = resolve(root, path.slice(base.length) || "index.html");
+    // 先整理路徑再檢查。根目錄後面加上分隔符號，才不會放行名稱開頭相同的相鄰資料夾。
     if (!file.startsWith(root + sep)) throw new Error("not found");
     const body = await readFile(file);
     res.writeHead(200, { "Content-Type": types[extname(file)] ?? "application/octet-stream", "Cache-Control": "no-store" }).end(body);

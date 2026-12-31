@@ -1,9 +1,11 @@
 /** 大螢幕待機頁的純函式與設定預設，不碰 DOM 方便用 node:test 驗證。 */
 
+// standby.js 用這個鍵讀寫整份設定。換鍵後就讀不到原本的設定。
 export const STORAGE_KEY = "breaking-doodles-standby-v1";
 export const MAX_TITLE = 16;
 export const MAX_MESSAGE = 40;
 
+// 順序決定縮圖和數字鍵，id 同時用在網址、儲存的文字和待機頁樣式。
 export const SCREENS = [
   { id: "tidy", name: "整理中", title: "整理中，馬上回來", message: "塗鴉們正在歸位，請稍等一下" },
   { id: "soon", name: "即將開始", title: "即將開始", message: "準備好你的手機，一起來亂入" },
@@ -21,6 +23,7 @@ function isPlainObject(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+// 每次都替三張畫面建立新的文字物件，編輯或還原其中一份不會改到其他份。
 export function defaultSettings() {
   const texts = {};
   for (const screen of SCREENS) {
@@ -59,6 +62,7 @@ export function parseSettings(jsonStringOrNull) {
     }
   }
 
+  // 數字即使有限，也可能超出日期範圍，所以要檢查轉成日期後的結果。
   if (typeof data.countdownTo === "number" && Number.isFinite(new Date(data.countdownTo).getTime()) && data.countdownTo >= 0) {
     result.countdownTo = data.countdownTo;
   }
@@ -101,6 +105,7 @@ export function nextOccurrence(timeStr, nowMs = Date.now()) {
   return target.getTime();
 }
 
+// 快捷按鈕會保留按下當下的秒數。回傳目標時刻的毫秒數，輸入無效時回傳 null。
 export function minutesFromNow(min, nowMs = Date.now()) {
   const minutes = Number(min);
   if (!Number.isFinite(minutes) || minutes < 0 || !Number.isFinite(nowMs)) return null;
@@ -166,6 +171,7 @@ export function keyToAction(key) {
   return null;
 }
 
+// 只接受已登記的畫面代號。回傳 null 時，待機頁會留在設定或回到設定。
 export function screenFromHash(hash) {
   if (typeof hash !== "string") return null;
   const id = hash.replace(/^#/, "");
