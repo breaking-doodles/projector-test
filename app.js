@@ -732,7 +732,7 @@ function updateHud() {
   els.hudHint.textContent = pattern.hint;
   els.hud.hidden = state.hudHidden;
   els.stage.classList.toggle("hud-hidden", state.hudHidden);
-  els.btnFullscreen.textContent = document.fullscreenElement ? "退出全螢幕" : "全螢幕";
+  els.btnFullscreen.textContent = fullscreenElement() ? "退出全螢幕" : "全螢幕";
   updateMotionControls();
 }
 
@@ -777,6 +777,11 @@ async function releaseWakeLock() {
   }
 }
 
+/** 舊版 Safari 只有 webkit 開頭的名稱。 */
+function fullscreenElement() {
+  return document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
+}
+
 async function requestFullscreenSafe() {
   const root = document.documentElement;
   const req = root.requestFullscreen ?? root.webkitRequestFullscreen;
@@ -790,7 +795,7 @@ async function requestFullscreenSafe() {
 
 async function exitFullscreenSafe() {
   const exit = document.exitFullscreen ?? document.webkitExitFullscreen;
-  if (!document.fullscreenElement || !exit) return;
+  if (!fullscreenElement() || !exit) return;
   try {
     await exit.call(document);
   } catch {
@@ -799,7 +804,7 @@ async function exitFullscreenSafe() {
 }
 
 async function toggleFullscreen() {
-  if (document.fullscreenElement) {
+  if (fullscreenElement()) {
     state.keepTesting = true;
     await exitFullscreenSafe();
   } else {
@@ -993,10 +998,12 @@ for (const type of ["pointermove", "mousedown"]) {
   els.stage.addEventListener(type, resetIdleCursor, { passive: true });
 }
 
-document.addEventListener("fullscreenchange", () => {
+// 兩種事件只聽一種，不然同一次切換會處理兩遍。
+const fullscreenEvent = "onfullscreenchange" in document ? "fullscreenchange" : "webkitfullscreenchange";
+document.addEventListener(fullscreenEvent, () => {
   if (!state.active) return;
   // 全螢幕時按 Esc 會被瀏覽器攔走，只收得到這個事件。按 F 退出時才留在測試畫面。
-  if (!document.fullscreenElement && !state.keepTesting) return exitTest();
+  if (!fullscreenElement() && !state.keepTesting) return exitTest();
   state.keepTesting = false;
   updateHud();
   handleResize();
