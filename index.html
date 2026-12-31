@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 投影測試首頁和五張測試圖共用這一頁。app.js 負責操作，styles/tool.css 負責排版。 -->
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
@@ -93,6 +94,7 @@
           <h2 id="patterns-title" class="kit-section">五張測試畫面</h2>
           <p class="section-sub">點任一張縮圖直接開始，或按數字鍵 1–5</p>
         </div>
+        <!-- app.js 依 patterns.js 的順序建立縮圖，卡片編號也對應數字鍵。 -->
         <div id="pattern-cards" class="pattern-grid"></div>
       </section>
 
@@ -118,6 +120,7 @@
     </footer>
   </div>
 
+  <!-- 開始測試時隱藏整個首頁，把鍵盤焦點移到舞台。五張圖共用底部提示列。 -->
   <section id="stage" class="stage" hidden tabindex="-1" aria-label="投影測試畫面">
     <div id="view-bounds" class="stage-view view-bounds" hidden>
       <canvas id="bounds-canvas" class="bounds-canvas" role="img" aria-label="邊界與比例測試圖"></canvas>

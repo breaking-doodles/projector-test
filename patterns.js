@@ -1,5 +1,6 @@
 /** 投影測試頁的純函式與測試圖設定，不碰 DOM 方便用 node:test 驗證。 */
 
+// app.js 用陣列順序決定縮圖和快捷鍵。每個 id 都要對應到 els.views 裡的畫面。
 export const PATTERNS = [
   { id: "bounds", name: "邊界", hint: "確認四邊實線與四角標記沒被切掉，中央正圓沒有變橢圓。" },
   { id: "colors", name: "顏色", hint: "確認展覽六色與紅綠藍黑白沒有明顯偏色或糊成一團。" },
@@ -28,6 +29,7 @@ const RAW_BASIC_COLORS = [
   { name: "白", hex: "#FFFFFF" },
 ];
 
+// 只接受六位十六進位色碼，開頭的井字號可省略。格式不符會拋出錯誤。
 export function parseHex(hex) {
   const clean = hex.replace(/^#/, "");
   if (!/^[0-9a-f]{6}$/i.test(clean)) {
@@ -40,6 +42,7 @@ export function parseHex(hex) {
   };
 }
 
+// 先把 sRGB 色彩數值換成線性強度，才能按紅、綠、藍的權重算相對亮度。
 function linearizeChannel(channel) {
   const s = channel / 255;
   return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -79,6 +82,7 @@ export function stepPatternIndex(current, delta, total = PATTERNS.length) {
   return (((current + delta) % total) + total) % total;
 }
 
+// 數字鍵從 1 開始，畫面索引從 0 開始。回傳 null 時由瀏覽器照常處理。
 export function mapKeyToAction(key, total = PATTERNS.length) {
   if (key === "ArrowRight" || key === " " || key === "PageDown") return { type: "next" };
   if (key === "ArrowLeft" || key === "PageUp") return { type: "prev" };
@@ -107,6 +111,7 @@ export function gcd(a, b) {
   return x || 1;
 }
 
+// 依視窗大小和裝置像素比換算實體像素，無法從這裡得知投影機的原生解析度。
 export function calcActualResolution(cssWidth, cssHeight, dpr = 1) {
   const safeDpr = Number.isFinite(dpr) && dpr > 0 ? dpr : 1;
   return {
@@ -134,6 +139,7 @@ export function formatAspectRatio(width, height) {
 
 export function calcBoundsMetrics(width, height) {
   const shortSide = Math.min(width, height);
+  // 安全框每邊都要內縮。左右各留 2.5% 就剩 95% 的寬度，高度也一樣。
   const safe25 = {
     label: "2.5% 安全框",
     x: width * 0.025,
@@ -162,6 +168,7 @@ export function calcBoundsMetrics(width, height) {
 export function buildGrayscaleSteps(count = 11) {
   const steps = [];
   for (let i = 0; i < count; i += 1) {
+    // 11 階含純黑和純白，中間只有 10 段間距。
     const ratio = count > 1 ? i / (count - 1) : 0;
     const value = Math.round(ratio * 255);
     const channel = value.toString(16).padStart(2, "0").toUpperCase();
@@ -183,6 +190,7 @@ export function buildGrayscaleSteps(count = 11) {
   return steps;
 }
 
+// 排版用未取整的 fontPx。標示用的兩種像素值各自換算後才四捨五入。
 export function calcTextSizes(viewportHeight, dpr = 1, percents = TEXT_PERCENTS) {
   const safeDpr = Number.isFinite(dpr) && dpr > 0 ? dpr : 1;
   return percents.map((percent) => {
@@ -204,6 +212,7 @@ export function calcPingPongPosition(elapsedMs, travelDistance, cycleDurationMs 
   return ratio * travelDistance;
 }
 
+// 相鄰兩個時間點才算一段。時間以毫秒計，無法算出畫格率時回傳 null。
 export function calcFps(timestamps) {
   if (!Array.isArray(timestamps) || timestamps.length < 2) return null;
   const span = timestamps[timestamps.length - 1] - timestamps[0];

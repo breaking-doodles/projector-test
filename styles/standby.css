@@ -1,3 +1,4 @@
+/* standby.html 的設定區和公播畫面。standby.js 依畫面代號和字數切換樣式。 */
 main {
   width: min(93%, 1240px);
   margin: 24px auto 40px;
@@ -13,6 +14,7 @@ main {
 .row { justify-content: space-between; }
 #offline, #target { font-weight: 700; color: var(--teal-ink); }
 #offline::before { content: "離線狀態　"; color: var(--muted); }
+/* 選擇畫面。縮圖固定為 16 比 9，用按鈕的選取狀態標出目前畫面。 */
 #choices {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -34,6 +36,7 @@ main {
   box-shadow: var(--shadow);
 }
 .frame { display: block; aspect-ratio: 16/9; margin-bottom: 10px; }
+/* 文字與倒數設定。跨欄的區塊從第一條格線排到最後一條。 */
 .editor {
   padding: 18px 22px;
   background: white;
@@ -56,6 +59,7 @@ main {
   .frame { width: 45%; margin: 0; }
 }
 
+/* 公播舞台與控制列。控制列疊在畫面上，顯示時不會擠動海報。 */
 #stage { position: fixed; inset: 0; overflow: hidden; outline: none; }
 #stage.idle { cursor: none; }
 #display { width: 100%; height: 100%; }
@@ -86,6 +90,7 @@ main {
 #hud button:hover { background: var(--pale-teal); }
 
 /* 縮圖與公播共用畫布，所有尺寸跟著外框走。 */
+/* 1cqw 和 1cqh 分別是容器寬、高的百分之一。字級取較小值，橫式和直式都能縮放。 */
 .frame, #display { container-type: size; }
 .poster {
   position: relative;
@@ -105,6 +110,7 @@ main {
   background: url(../assets/shapes/halftone.svg) top center / 36cqw auto repeat-x;
   mask-image: linear-gradient(black, transparent 22%);
 }
+/* 下方色塊往兩側延伸，旋轉後超出海報的部分由外框裁掉。 */
 .poster::after {
   top: 65%;
   inset-inline: -12%;
@@ -118,6 +124,7 @@ main {
 /* 小人四周至少留高度的 1/4。 */
 .brand { top: 7%; height: 8cqh; left: 50%; transform: translateX(-50%); display: flex; gap: 2.4cqh; }
 .brand img { display: block; width: auto; height: 100%; }
+/* 標題與說明。standby.js 依字數加上 long 或 verbose，長文字會用較小的字級。 */
 .copy {
   inset: 40% 5% auto;
   transform: translateY(-50%);
@@ -135,6 +142,7 @@ main {
   font: 700 min(4.1cqw, 6cqh)/1.35 var(--body);
 }
 .verbose .message { font-size: min(3.9cqw, 5cqh); }
+/* 吉祥物和塗鴉的位置都以這個區塊為基準。 */
 .crew { inset: 64% 0 0; }
 .crew > * { position: absolute; object-fit: contain; }
 .dog { width: 29%; height: 79%; left: 11%; top: 9%; }
@@ -149,6 +157,7 @@ main {
 .soon .dog { left: 3%; top: 20%; width: 26%; height: 70%; }
 .soon .curve { left: 78%; top: 8%; width: 20%; height: 82%; }
 .soon .scribble, .closed .scribble { display: none; }
+/* 倒數有內容才縮小標題。數字用等寬字形，換秒時寬度較穩定。 */
 .soon:has(.timer:not(:empty)) strong { font-size: min(5.2cqw, 8cqh); }
 .timer:not(:empty) {
   display: block;
@@ -174,6 +183,7 @@ main {
 .closed .dog { width: 92%; height: 45%; left: 8%; top: 55%; }
 .closed .wave { display: block; width: 24%; top: 4%; right: 2%; }
 
+/* 直式海報。用海報外框的寬高比判斷，直式螢幕上的橫式縮圖仍沿用原本排版。 */
 @container (aspect-ratio < 4/5) {
   .brand, .closed .brand { top: 9%; left: 50%; transform: translateX(-50%); height: 10cqw; gap: 3cqw; }
   .copy, .closed .copy { inset: 38% 6% auto; text-align: center; }
@@ -199,6 +209,7 @@ main {
   .closed .wave { right: 17%; }
 }
 
+/* 角色動畫。只有系統未要求減少動態時才播放。 */
 @media (prefers-reduced-motion: no-preference) {
   .tidy .crew { animation: push 4s ease-in-out infinite alternate; }
   .soon .curve, .closed .wave { animation: wave 2s ease-in-out infinite alternate; }

@@ -1,3 +1,4 @@
+// 直接測 patterns.js 的換頁、色票和尺寸計算，不需要啟動瀏覽器。
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -135,6 +136,7 @@ test("文字測試字級為畫面高度的 2%、3%、4%、6%、8%", () => {
       { percent: 8, cssPx: 86, physicalPx: 86 },
     ],
   );
+  // 1080 的 8% 是 86.4。先乘 2 再四捨五入才是 173，先取整會少一個像素。
   const hidpi = calcTextSizes(1080, 2);
   assert.equal(hidpi[4].physicalPx, 173);
 });

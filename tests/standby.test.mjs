@@ -1,3 +1,4 @@
+// 檢查 standby-core.js、待機頁素材和部署清單，並在記憶體裡模擬 sw.js 的離線行為。
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -134,6 +135,7 @@ function createSwHarness({
     },
   };
 
+  // 讓 sw.js 在模擬環境註冊事件。測試可直接觸發事件，網路回應由各案例提供。
   vm.runInNewContext(readText("sw.js"), sandbox);
   return { listeners, store };
 }
@@ -444,6 +446,7 @@ test("sw.js 行為：只刪同開頭舊快取、offline-status 補抓、導覽 i
       waitUntil: (p) => (waitPromise = p),
     });
     await waitPromise;
+    // 回覆物件來自另一個執行環境，先展開成本地物件，避免嚴格比對時原型不同。
     assert.deepEqual({ ...reply }, { ready: true });
 
     // 離線導覽 standby.html?from=qr 命中快取
@@ -516,6 +519,7 @@ test("sw.js 行為：只刪同開頭舊快取、offline-status 補抓、導覽 i
       waitUntil: (p) => waitTasks.push(p),
     });
     assert.equal(scheduledMs, 3000);
+    // 手動觸發逾時，再讓網路回覆，確保測試順序固定，也不用真的等三秒。
     triggerTimeout();
     const firstRes = await respondPromise;
     assert.equal(await firstRes.text(), "cached-v1");

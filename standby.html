@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 待機頁分成工作人員用的設定區和觀眾看的舞台。standby.js 控制切換，styles/standby.css 負責排版。 -->
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
@@ -47,6 +48,7 @@
           <button id="start" class="kit-button is-primary">開始顯示</button>
         </div>
       </div>
+      <!-- standby.js 依 standby-core.js 的畫面清單建立按鈕，編輯文字時同步更新縮圖。 -->
       <div id="choices"></div>
       <section class="editor">
         <div class="row">
@@ -82,6 +84,7 @@
       <button data-action="exit">回設定</button>
     </nav>
   </section>
+  <!-- 縮圖和舞台各複製一份這個範本。改這裡會一起影響兩種尺寸。 -->
   <template id="art">
     <span class="poster">
       <span class="brand">

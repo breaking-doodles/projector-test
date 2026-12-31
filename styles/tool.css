@@ -1,3 +1,5 @@
+/* index.html 的投影測試版面，搭配 app.js 切換畫面與操作狀態。 */
+/* 目錄｜首頁與訊號圖 → 測試卡片與五張縮圖 → 快捷鍵 → 測試舞台與五張測試圖 → 提示列 → 窄螢幕與列印 → 待機頁連結 */
 body.testing {
   overflow: hidden;
   background: #111111;
@@ -9,6 +11,7 @@ body.testing {
   min-height: 100dvh;
 }
 
+/* 首頁與訊號圖。主內容撐開剩餘高度，讓頁尾靠下。 */
 .landing {
   flex: 1;
   width: min(100%, 1480px);
@@ -55,6 +58,7 @@ body.testing {
   font-size: 14px;
 }
 
+/* 測試卡片與縮圖。第一張邊界圖占 1.16 份，其餘各占 1 份。 */
 .patterns-section {
   display: grid;
   gap: 14px;
@@ -99,6 +103,7 @@ body.testing {
   text-underline-offset: 4px;
 }
 
+/* 每張縮圖各自決定字級。這裡的 1cqi 等於縮圖寬度的百分之一。 */
 .pattern-thumb {
   position: relative;
   width: 100%;
@@ -238,6 +243,7 @@ body.testing {
   font: 700 3.8cqi/1.1 var(--heading);
 }
 
+/* 縮圖下方的編號、名稱和檢查提示。 */
 .pattern-body {
   display: grid;
   gap: 5px;
@@ -480,6 +486,7 @@ kbd {
     justify-self: end;
   }
 
+  /* 提示列出現時，把最下方白色色階的文字往上移。 */
   .stage:not(.hud-hidden) .gray-bar:last-child {
     align-items: start;
     padding-top: 16px;
@@ -496,6 +503,7 @@ kbd {
   padding: clamp(12px, 3vh, 40px) clamp(12px, 4vw, 56px);
 }
 
+/* 提示列會蓋在測試圖上，只在顯示時多留底部空間。 */
 .stage:not(.hud-hidden) .view-text {
   padding-bottom: clamp(88px, 11vh, 128px);
 }
@@ -561,6 +569,7 @@ kbd {
   will-change: transform;
 }
 
+/* 用負半徑讓球垂直置中，保留 transform 給 app.js 每格更新水平位置。 */
 .motion-ball {
   --ball-size: clamp(48px, 10vmin, 112px);
   position: absolute;
@@ -688,6 +697,7 @@ kbd {
   outline-offset: 2px;
 }
 
+/* 窄螢幕版面。六欄能分成上排兩張、下排三張，再窄就改成單欄。 */
 @media (max-width: 1040px) {
   .hero { grid-template-columns: 54% 46%; }
   .hero-copy { gap: 12px; padding: 24px 14px; }
@@ -711,11 +721,13 @@ kbd {
   .pattern-body { padding: 0; }
 }
 
+/* 列印時隱藏訊號圖和部分裝飾。 */
 @media print {
   .signal, .page-shell header::before, .page-shell header::after, .kit-section::before { display: none; }
   body:not(.testing), .page-shell header, .hero, .kit-footer { background: none; }
 }
 
+/* 小螢幕的提示列和操作按鈕。 */
 @media (max-width: 420px) {
   .hud {
     padding: 10px;
@@ -732,6 +744,7 @@ kbd {
   }
 }
 
+/* 首頁通往待機頁的連結。 */
 .standby-link {
   align-self: center;
   margin-bottom: 20px;
